@@ -46,6 +46,7 @@ RUN pip install --no-cache-dir \
         torch torchvision torchaudio \
         --index-url https://download.pytorch.org/whl/${PYTORCH_CUDA_TAG} \
     && pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir -r manager_requirements.txt \
     && pip install --no-cache-dir hf hf-transfer
 
 EXPOSE ${COMFYUI_PORT}

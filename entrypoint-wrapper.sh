@@ -55,6 +55,10 @@ if [ -d "$LORA_MANAGER_DIR" ] && [ -f /vault/secrets/lora-manager-settings.json 
     ln -sf /vault/secrets/lora-manager-settings.json "$LORA_MANAGER_DIR/settings.json"
 fi
 
+# Persist ComfyUI's user state and generated/input assets.  Model downloads
+# themselves are directed to /vault/models by extra_model_paths.yaml.
+mkdir -p /vault/comfyui-user /vault/comfyui-output /vault/comfyui-input /vault/models
+
 # 3. Build the command to run.
 #    The default ComfyUI invocation is ALWAYS used as the base command,
 #    and any gpuai-provided startup args ($@) are APPENDED as extra
@@ -68,7 +72,12 @@ fi
 #    ENTRYPOINT — which sets up the CUDA env (PATH, LD_LIBRARY_PATH, etc.)
 #    before exec'ing the command. This preserves GPU support while
 #    guaranteeing secrets are loaded regardless of whether gpuai set CMD.
-set -- python3 main.py --listen 0.0.0.0 --port "${COMFYUI_PORT}" $([ "${COMFYUI_CPU}" = "1" ] && echo --cpu) "$@"
+set -- python3 main.py --listen 0.0.0.0 --port "${COMFYUI_PORT}" \
+    --enable-manager \
+    --user-directory /vault/comfyui-user \
+    --output-directory /vault/comfyui-output \
+    --input-directory /vault/comfyui-input \
+    $([ "${COMFYUI_CPU}" = "1" ] && echo --cpu) "$@"
 # Full path required: nvidia_entrypoint.sh lives in /opt/nvidia/ which is
 # NOT in PATH (only /opt/nvidia/bin is, for nvidia-smi).
 exec /opt/nvidia/nvidia_entrypoint.sh "$@"

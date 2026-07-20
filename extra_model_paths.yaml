@@ -12,7 +12,11 @@
 #   clip  -> text_encoders
 
 gputw_vault:
+    # ComfyUI-Manager uses the default path for server-side installations.
+    # Keep it on persistent user storage, never in the container filesystem.
+    is_default: true
     base_path: /vault/models
+    download_model_base: /vault/models
     # Core model types (already populated on the vault)
     checkpoints: checkpoints/
     vae: vae/

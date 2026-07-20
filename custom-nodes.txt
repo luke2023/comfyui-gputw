@@ -10,7 +10,6 @@
 https://github.com/nova452/ComfyUI-ConditioningKrea2Rebalance
 https://github.com/crystian/ComfyUI-Crystools.git
 https://github.com/Lightricks/ComfyUI-LTXVideo
-https://github.com/Comfy-Org/ComfyUI-Manager.git
 https://github.com/Merserk/ComfyUI-PiD
 https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes.git
 https://github.com/r-vage/RES4LYF

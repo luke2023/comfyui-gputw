@@ -50,6 +50,11 @@ RUN set -e; \
 # of the actual files.
 COPY extra_model_paths.yaml ${COMFYUI_HOME}/extra_model_paths.yaml
 
+# Route ComfyUI's native "Missing Models" actions through the server-side
+# Manager queue.  This is a frontend-only extension: it adds no executable
+# nodes to user workflows.
+COPY gputw-server-downloads ${COMFYUI_HOME}/custom_nodes/gputw-server-downloads
+
 # Entrypoint wrapper that loads secrets from /vault/secrets/ at startup.
 # This is set as the image ENTRYPOINT (not CMD) so it ALWAYS runs, even
 # when gpuai replaces CMD with user-provided startup arguments. The
