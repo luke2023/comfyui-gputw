@@ -61,6 +61,22 @@ function isMissingModelDownload(target) {
   return false
 }
 
+function modelForControl(target, models) {
+  const control = target?.closest?.('button, a')
+  const row = control?.closest?.('[data-model-name], [data-name], [role="row"]')
+  const dataName = row?.dataset?.modelName || row?.dataset?.name
+  if (dataName) return models.find((model) => model.name === dataName) ?? null
+
+  // The native dialog does not expose stable data attributes on every
+  // frontend version. Search only small enclosing elements so a row-level
+  // Download button cannot accidentally match the complete dialog.
+  for (let element = control; element && element.textContent?.length < 700; element = element.parentElement) {
+    const match = models.find((model) => element.textContent.includes(model.name))
+    if (match) return match
+  }
+  return null
+}
+
 async function queue(models) {
   const response = await api.fetchApi('/v2/manager/queue/batch', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -74,7 +90,9 @@ async function queue(models) {
 async function intercept(event) {
   if (event.button !== undefined && event.button !== 0) return
   if (inFlight || !isMissingModelDownload(event.target)) return
-  const models = collectWorkflowModels()
+  const workflowModels = collectWorkflowModels()
+  const singleModel = modelForControl(event.target, workflowModels)
+  const models = singleModel ? [singleModel] : workflowModels
   if (!models.length) {
     event.preventDefault()
     event.stopImmediatePropagation()

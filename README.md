@@ -58,6 +58,18 @@ image (`derekhsu/comfyui-gputw:custom-<tag>`) ships an
 scanner, so checkpoints / VAEs / diffusion models / text encoders placed
 on the vault are visible in the UI without copying them into the image.
 
+### Server-side missing-model downloads
+
+The custom image enables ComfyUI Manager and includes the
+`gputw-server-downloads` frontend extension. In a remote ComfyUI session,
+**Workflow Overview → Errors → Missing Models → Download / Download all** is
+placed on the server-side Manager queue, so known workflow model URLs download
+to `/vault/models/<category>/` instead of to the browser's Downloads folder.
+The action supports individual rows and batches. A workflow must publish each
+model's URL and directory metadata; otherwise use the GPUtw Vault downloader.
+Gated Hugging Face models require a token supplied through the existing secrets
+mechanism.
+
 The container listens on `0.0.0.0:8080` so the gpuai orchestrator can reach it.
 
 ### Secrets (API keys, tokens)
