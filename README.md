@@ -28,19 +28,13 @@ docker buildx build --platform=linux/amd64 \
 
 See [ComfyUI releases](https://github.com/comfyanonymous/ComfyUI/releases) for available tags.
 
-## Push to a registry
+## Production build
 
-```bash
-# Docker Hub
-docker buildx build --platform=linux/amd64 \
-    --build-arg COMFYUI_VERSION=v0.27.0 \
-    -t docker.io/<your-user>/comfyui-gputw:v0.27.0 --push .
-
-# GitHub Container Registry
-docker buildx build --platform=linux/amd64 \
-    --build-arg COMFYUI_VERSION=v0.27.0 \
-    -t ghcr.io/<your-user>/comfyui-gputw:v0.27.0 --push .
-```
+This repository is the canonical amd64 image source for GPUtw. Production
+publishing is deliberately performed by the private GPUtw master, not by
+GitHub Actions or a public registry. The master pins a reviewed commit from
+this repository, builds the base and custom layers, and publishes the result as
+`gputw/comfyui:latest` to the private registry.
 
 ## Run
 
@@ -200,29 +194,10 @@ with the baked-in `/opt/comfyui` layout and `extra_model_paths.yaml`.
 
 This Dockerfile is provided as-is. ComfyUI itself is licensed under GPL-3.0.
 
-## CI
+## Updating production
 
-`.github/workflows/build.yml` builds and pushes two images to Docker Hub:
-
-1. **Base image** (`Dockerfile`) — ComfyUI core + PyTorch. Tagged `derekhsu/comfyui-gputw:<final_tag>`.
-2. **Custom image** (`Dockerfile.custom`) — layers custom nodes + `extra_model_paths.yaml` on top of the base. Tagged `derekhsu/comfyui-gputw:custom-<final_tag>`. Runs only after the base job succeeds.
-
-Triggers:
-
-- **Tag push** (`v*`): e.g. `git tag v0.27.0 && git push --tags` → base `:v0.27.0-cu128-pt2.11.0` + `:latest`, custom `:custom-v0.27.0-cu128-pt2.11.0` + `:custom-latest` (the `pt*` suffix is read from the actually-installed torch at build time)
-- **Manual dispatch**: Actions tab → Run workflow, with optional `comfyui_version`, `pytorch_cuda_tag`, and `image_tag` inputs. Leave `image_tag` empty for auto-generated version tags (also gets `latest`/`custom-latest`); set it to `dev` for a floating dev tag (no `latest` alias).
-
-Base image tags follow the format `v<comfyui>-<cuda_tag>-pt<torch_version>`, e.g. `v0.27.0-cu128-pt2.11.0`. Custom image tags are `custom-` + the base tag. This lets gpuai pin to a specific ComfyUI + CUDA + PyTorch combination. For production, deploy the pinned `custom-<version>` tag; for ad-hoc testing, use `custom-latest`.
-
-### Adding custom nodes
-
-Edit `custom-nodes.txt` (one node per line, format `<git_url>,<ref>` where `ref` is branch/tag/SHA or empty for default branch), commit, and trigger the workflow. The base image is not rebuilt unless its own inputs change.
-
-### Required secrets
-
-Set these in the repo's `Settings → Secrets and variables → Actions`:
-
-| Secret | Value |
-| --- | --- |
-| `DOCKERHUB_USERNAME` | Your Docker Hub username (`derekhsu`) |
-| `DOCKERHUB_TOKEN` | A Docker Hub access token with Read, Write, Delete permission ([generate here](https://hub.docker.com/settings/security)) |
+Edit and test the fork, commit the change, then update the pinned commit in
+GPUtw's `docker/comfyui-fork.env`. The master-side
+`docker/build-comfyui-fork.sh` script builds the reviewed revision and the
+existing push flow mirrors it to workers. Edit `custom-nodes.txt` only with
+explicit version refs for production changes.

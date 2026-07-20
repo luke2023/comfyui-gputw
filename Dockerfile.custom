@@ -1,12 +1,12 @@
 # Custom nodes layer for comfyui-gputw.
-# Builds on top of the base image (derekhsu/comfyui-gputw:<tag>) and adds
+# Builds on top of the base image and adds
 # user-selected custom nodes listed in custom-nodes.txt.
 #
 # Build args:
-#   BASE_IMAGE  - full reference of the base image, e.g. derekhsu/comfyui-gputw:dev
+#   BASE_IMAGE  - full reference of the locally built base image
 # amd64-only. Build with `docker buildx build --platform=linux/amd64 ...`.
 
-ARG BASE_IMAGE=derekhsu/comfyui-gputw:dev
+ARG BASE_IMAGE=gputw/comfyui-fork-base:local
 
 FROM ${BASE_IMAGE}
 
