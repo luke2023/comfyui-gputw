@@ -31,6 +31,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
+# Colored interactive prompt for terminal sessions into the running workload.
+# The nvidia/cuda base ships a minimal root .bashrc that leaves the prompt
+# monochrome (force_color_prompt is off and the web terminal's TERM does not
+# auto-enable color), so users get a plain white prompt instead of the standard
+# Ubuntu green(user@host)/blue(cwd) one. Append the forced-color PS1 last so it
+# overrides whatever PS1 the base .bashrc set.
+RUN <<'EOF'
+cat >> /root/.bashrc <<'BASHRC'
+
+force_color_prompt=yes
+PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+BASHRC
+EOF
+
 # Fetch ComfyUI source as a zip — no .git history, smaller download and build context.
 WORKDIR /opt
 RUN curl -fsSL -o comfyui.zip \
