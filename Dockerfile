@@ -11,7 +11,7 @@
 # (no per-image .bashrc tweak needed). BASE_IMAGE is overridable for anyone
 # building outside the gputw master, but must be a torch-provisioned base.
 
-ARG COMFYUI_VERSION=v0.27.0
+ARG COMFYUI_VERSION=v0.34.0
 ARG COMFYUI_PORT=8080
 ARG COMFYUI_CPU=0
 ARG BASE_IMAGE=gputw/pytorch:latest
